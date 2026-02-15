@@ -2,14 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { formatCurrency } from '@/lib/business-logic'
-
-const statusLabel: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
-  pending: { label: '保留中', variant: 'secondary' },
-  confirmed: { label: '確認済', variant: 'default' },
-  shipped: { label: '発送済', variant: 'outline' },
-  completed: { label: '完了', variant: 'default' },
-  cancelled: { label: 'キャンセル', variant: 'destructive' },
-}
+import { ORDER_STATUS_LABEL } from '@/lib/constants'
 
 export async function RecentOrders() {
   const supabase = await createClient()
@@ -31,7 +24,7 @@ export async function RecentOrders() {
         ) : (
           <div className="space-y-3">
             {orders.map((order) => {
-              const status = statusLabel[order.status] ?? { label: order.status, variant: 'secondary' as const }
+              const status = ORDER_STATUS_LABEL[order.status] ?? { label: order.status, variant: 'secondary' as const }
               return (
                 <div key={order.id} className="flex items-center justify-between py-2 border-b last:border-0">
                   <div>

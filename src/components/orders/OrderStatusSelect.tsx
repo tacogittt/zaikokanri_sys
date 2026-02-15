@@ -19,19 +19,27 @@ interface Props {
 }
 
 export function OrderStatusSelect({ orderId, currentStatus }: Props) {
+  const [status, setStatus] = useState(currentStatus)
   const [loading, setLoading] = useState(false)
   const router = useRouter()
 
   const handleChange = async (value: string) => {
+    const prev = status
+    setStatus(value)
     setLoading(true)
     const supabase = createClient()
-    await supabase.from('orders').update({ status: value }).eq('id', orderId)
+    const { error } = await supabase.from('orders').update({ status: value }).eq('id', orderId)
     setLoading(false)
+    if (error) {
+      setStatus(prev)
+      alert('ステータスの更新に失敗しました。')
+      return
+    }
     router.refresh()
   }
 
   return (
-    <Select defaultValue={currentStatus} onValueChange={handleChange} disabled={loading}>
+    <Select value={status} onValueChange={handleChange} disabled={loading}>
       <SelectTrigger className="w-32">
         <SelectValue />
       </SelectTrigger>

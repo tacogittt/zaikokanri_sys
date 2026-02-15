@@ -7,7 +7,13 @@ export async function GET(request: Request) {
 
   if (code) {
     const supabase = await createClient()
-    await supabase.auth.exchangeCodeForSession(code)
+    const { error } = await supabase.auth.exchangeCodeForSession(code)
+    if (error) {
+      console.error('認証エラー:', error.message)
+      return NextResponse.redirect(`${origin}/login?error=auth_failed`)
+    }
+  } else {
+    return NextResponse.redirect(`${origin}/login?error=no_code`)
   }
 
   return NextResponse.redirect(`${origin}/`)

@@ -3,15 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
 import { formatCurrency } from '@/lib/business-logic'
+import { ORDER_STATUS_LABEL } from '@/lib/constants'
 import { OrderStatusSelect } from '@/components/orders/OrderStatusSelect'
-
-const statusLabel: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
-  pending: { label: '保留中', variant: 'secondary' },
-  confirmed: { label: '確認済', variant: 'default' },
-  shipped: { label: '発送済', variant: 'outline' },
-  completed: { label: '完了', variant: 'default' },
-  cancelled: { label: 'キャンセル', variant: 'destructive' },
-}
 
 export default async function OrdersPage() {
   const supabase = await createClient()
@@ -64,7 +57,7 @@ export default async function OrdersPage() {
                 </TableRow>
               ) : (
                 orders.map((order) => {
-                  const status = statusLabel[order.status] ?? { label: order.status, variant: 'secondary' as const }
+                  const status = ORDER_STATUS_LABEL[order.status] ?? { label: order.status, variant: 'secondary' as const }
                   const items = order.order_items as unknown as { quantity: number; price: number; products: { name: string } | null }[]
                   const itemSummary = items?.map(i => `${i.products?.name ?? '不明'}×${i.quantity}`).join(', ') ?? '-'
                   return (
